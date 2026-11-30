@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TabFlow Pro - Advanced Tab Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #007AFF;
+            --primary-hover: #0056CC;
+            --primary-light: rgba(0, 122, 255, 0.1);
+            --primary-gradient: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            --secondary: #5856D6;
+            --secondary-light: rgba(88, 86, 214, 0.1);
+            --success: #30D158;
+            --success-light: rgba(48, 209, 88, 0.1);
+            --warning: #FF9F0A;
+            --warning-light: rgba(255, 159, 10, 0.1);
+            --danger: #FF453A;
+            --danger-light: rgba(255, 69, 58, 0.1);
+            --text-primary: #1D1D1F;
+            --text-secondary: #8E8E93;
+            --text-tertiary: #C7C7CC;
+            --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --surface: rgba(255, 255, 255, 0.95);
+            --surface-elevated: rgba(255, 255, 255, 0.98);
+            --surface-secondary: rgba(242, 242, 247, 0.9);
+            --border: rgba(199, 199, 204, 0.3);
+            --border-strong: rgba(199, 199, 204, 0.6);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.12);
+            --shadow-xl: 0 16px 60px rgba(0, 0, 0, 0.16);
+            --glass: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --radius-sm: 8px;
+            --radius: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --spacing-xs: 8px;
+            --spacing-sm: 12px;
+            --spacing: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --font-system: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            --blur: blur(20px);
+            --blur-strong: blur(40px);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        body {
+            font-family: var(--font-system);
+            background: var(--background);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            font-weight: 400;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+            min-height: 100vh;
+        }
+
+        .header {
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-lg);
+            animation: slideDown 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--spacing);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-gradient);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 20px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-bounce);
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            transition: transform 0.6s ease;
+        }
+
+        .logo-icon:hover {
+            transform: scale(1.05) rotate(5deg);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .logo-icon:hover::before {
+            transform: rotate(45deg) translate(50%, 50%);
+        }
+
+        .logo h1 {
+            font-size: 32px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border: none;
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+            min-height: 44px;
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl), 0 0 30px rgba(0, 122, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-elevated);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--border-strong);
+        }
+
+        .search-bar {
+            position: relative;
+            margin-bottom: var(--spacing-lg);
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: var(--spacing) var(--spacing-lg) var(--spacing) 56px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            background: var(--glass);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 500;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            min-height: 56px;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-light), var(--shadow-lg);
+            transform: translateY(-2px);
+            background: var(--surface-elevated);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: var(--spacing);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: var(--spacing);
+            margin-bottom: var(--spacing-lg);
+            animation: fadeIn 1s ease-out 0.4s both;
+        }
+
+        .stat-card {
+            background: var(--glass);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            text-align: center;
+            transition: var(--transition-bounce);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-number {
+            font-size: 40px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--spacing-xs);
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: var(--spacing-lg);
+            animation: slideUp 0.8s ease-out 0.6s both;
+        }
+
+        .sidebar {
+            background: var(--glass);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            height: fit-content;
+            position: sticky;
+            top: var(--spacing-lg);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar h3 {
+            margin-bottom: var(--spacing);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .session-list {
+            list-style: none;
+        }
+
+        .session-item {
+            padding: var(--spacing-sm);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: var(--spacing-xs);
+            border: 1px solid transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .session-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary-gradient);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .session-item:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .session-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .session-item.active {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .session-item.active::before {
+            transform: scaleY(1);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .session-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .session-count {
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .session-item.active .session-count {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .tabs-container {
+            background: var(--glass);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            min-height: 600px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .tabs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tabs-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        .tabs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: var(--spacing);
+        }
+
+        .tab-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing);
+            transition: var(--transition-bounce);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-gradient);
+            transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -200px;
+            width: 200px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 4s infinite;
+            pointer-events: none;
+        }
+
+        .tab-card:hover::before {
+            left: 0;
+        }
+
+        .tab-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary);
+            background: var(--surface-elevated);
+        }
+
+        .tab-card.selected {
+            border-color: var(--primary) !important;
+            background: var(--primary-light) !important;
+            transform: translateY(-2px) scale(1.005);
+            box-shadow: 0 8px 25px rgba(0, 122, 255, 0.2), 0 0 0 2px var(--primary-light);
+        }
+
+        .tab-card.selected::before {
+            left: 0;
+        }
+
+        .tab-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .favicon {
+            width: 24px;
+            height: 24px;
+            background: var(--primary-gradient);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .favicon::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(0deg);
+            transition: transform 0.6s ease;
+        }
+
+        .tab-card:hover .favicon::before {
+            transform: rotate(180deg);
+        }
+
+        .tab-title {
+            font-weight: 600;
+            font-size: 15px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .tab-actions {
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: var(--transition);
+            transform: translateX(8px);
+        }
+
+        .tab-card:hover .tab-actions {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .action-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: var(--surface-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            font-size: 12px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .tab-url {
+            color: var(--text-secondary);
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-bottom: var(--spacing-xs);
+            font-weight: 500;
+        }
+
+        .tab-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-tertiary);
+            font-weight: 600;
+        }
+
+        .floating-action {
+            position: fixed;
+            bottom: var(--spacing-xl);
+            right: var(--spacing-xl);
+            width: 64px;
+            height: 64px;
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: var(--shadow-xl), 0 0 40px rgba(0, 122, 255, 0.3);
+            transition: var(--transition-bounce);
+            z-index: 1000;
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+        }
+
+        .floating-action:hover {
+            transform: scale(1.1) translateY(-4px);
+            box-shadow: var(--shadow-xl), 0 0 60px rgba(0, 122, 255, 0.4);
+        }
+
+        .floating-action:active {
+            transform: scale(1.05) translateY(-2px);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface-elevated);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            max-width: 520px;
+            width: 90%;
+            transform: scale(0.9) translateY(20px);
+            transition: var(--transition-bounce);
+            box-shadow: var(--shadow-xl);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal h3 {
+            margin-bottom: var(--spacing-lg);
+            font-size: 28px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--spacing-xs);
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 15px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 500;
+            transition: var(--transition);
+            background: var(--surface);
+            min-height: 48px;
+        }
+
+        .form-input::placeholder {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-light);
+            background: var(--surface-elevated);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            justify-content: flex-end;
+            margin-top: var(--spacing-xl);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px var(--spacing-lg);
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 72px;
+            margin-bottom: var(--spacing);
+            opacity: 0.6;
+            display: block;
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+            color: var(--text-primary);
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .toast {
+            position: fixed;
+            top: var(--spacing-lg);
+            right: var(--spacing-lg);
+            background: var(--success);
+            color: white;
+            padding: var(--spacing) var(--spacing-lg);
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 15px;
+            transform: translateX(400px);
+            transition: var(--transition-bounce);
+            z-index: 3000;
+            box-shadow: var(--shadow-xl);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        @keyframes slideDown {
+            from { 
+                transform: translateY(-40px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateY(0); 
+                opacity: 1; 
+            }
+        }
+
+        @keyframes slideUp {
+            from { 
+                transform: translateY(40px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateY(0); 
+                opacity: 1; 
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                transform: scale(1); 
+                box-shadow: var(--shadow-xl), 0 0 40px rgba(0, 122, 255, 0.3);
+            }
+            50% { 
+                transform: scale(1.05); 
+                box-shadow: var(--shadow-xl), 0 0 60px rgba(0, 122, 255, 0.5);
+            }
+        }
+
+        @keyframes shimmer {
+            0% { 
+                transform: translateX(-200px) skewX(-15deg);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% { 
+                transform: translateX(calc(100% + 200px)) skewX(-15deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .pulse {
+            animation: pulse 3s infinite;
+        }
+
+        .float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 280px 1fr;
+            }
+            
+            .tabs-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--spacing);
+            }
+            
+            .header {
+                padding: var(--spacing-lg);
+            }
+            
+            .logo h1 {
+                font-size: 24px;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: var(--spacing);
+            }
+            
+            .sidebar {
+                position: static;
+                margin-bottom: var(--spacing-lg);
+            }
+            
+            .tabs-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .floating-action {
+                bottom: var(--spacing-lg);
+                right: var(--spacing-lg);
+                width: 56px;
+                height: 56px;
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: var(--spacing-lg);
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            .floating-action {
+                animation: none;
+            }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-primary: #F2F2F7;
+                --text-secondary: #8E8E93;
+                --text-tertiary: #636366;
+                --surface: rgba(28, 28, 30, 0.95);
+                --surface-elevated: rgba(44, 44, 46, 0.95);
+                --surface-secondary: rgba(58, 58, 60, 0.9);
+                --border: rgba(84, 84, 88, 0.3);
+                --border-strong: rgba(84, 84, 88, 0.6);
+                --glass: rgba(28, 28, 30, 0.75);
+                --glass-border: rgba(84, 84, 88, 0.2);
+            }
+        }
+
+        /* Additional enhancements */
+        .session-item:active {
+            transform: scale(0.98) translateX(2px);
+        }
+        
+        .tab-card:active {
+            transform: scale(0.98) translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: scale(0.96);
+        }
+        
+        .floating-action:active {
+            transform: scale(1.05) translateY(-2px);
+        }
+        
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Scrollbar styling */
+        .tabs-container::-webkit-scrollbar,.sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .tabs-container::-webkit-scrollbar-track,.sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .tabs-container::-webkit-scrollbar-thumb,.sidebar::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 3px;
+        }
+        
+        .tabs-container::-webkit-scrollbar-thumb:hover,.sidebar::-webkit-scrollbar-thumb:hover {
+            background: var(--text-tertiary);
+        }
+
+        /* Focus styles for accessibility */
+        .btn:focus-visible,.session-item:focus-visible,.tab-card:focus-visible,.action-btn:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .search-input:focus-visible,.form-input:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+        .tab-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .favicon {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+            background-image: url('/path/to/favicon.ico');
+            background-size: contain;
+            background-repeat: no-repeat;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">T</div>
+                    <h1>TabFlow Pro</h1>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="addCurrentTab()">
+                        ➕ Add Current Tab
+                    </button>
+                    <button class="btn btn-secondary" onclick="importTabs()">
+                        📥 Import Tabs
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportData()">
+                        📤 Export All
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="search-bar">
+            <input type="text" class="search-input" placeholder="Search tabs by title, URL, or domain..." id="searchInput">
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTabs">0</div>
+                <div class="stat-label">Total Tabs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalSessions">0</div>
+                <div class="stat-label">Sessions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="savedToday">0</div>
+                <div class="stat-label">Saved Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="memoryFreed">0</div>
+                <div class="stat-label">MB Freed</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <h3>Sessions</h3>
+                <ul class="session-list" id="sessionList">
+                    <!-- Sessions will be populated here -->
+                </ul>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 16px;" onclick="showNewSessionModal()">
+                    ➕ New Session
+                </button>
+            </aside>
+
+            <main class="tabs-container">
+                <div class="tabs-header">
+                    <h2 id="currentSessionTitle">All Tabs</h2>
+                    <div class="controls">
+                        <button class="btn btn-secondary" onclick="selectAll()">Select All</button>
+                        <button class="btn btn-secondary" onclick="openSelected()">Open Selected</button>
+                        <button class="btn btn-secondary" onclick="deleteSelected()">Delete Selected</button>
+                    </div>
+                </div>
+                <div class="tabs-grid" id="tabsGrid">
+                    <!-- Tabs will be populated here -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <button class="floating-action pulse" onclick="addCurrentTab()" title="Add Current Tab">
+        ➕
+    </button>
+
+    <!-- New Session Modal -->
+    <div class="modal" id="newSessionModal">
+        <div class="modal-content">
+            <h3>Create New Session</h3>
+            <div class="form-group">
+                <label class="form-label">Session Name</label>
+                <input type="text" class="form-input" id="sessionNameInput" placeholder="Enter session name...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description (Optional)</label>
+                <input type="text" class="form-input" id="sessionDescInput" placeholder="Enter description...">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createSession()">Create Session</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        class TabManager {
+            constructor() {
+                this.sessions = this.loadData() || {};
+                this.currentSession = 'default';
+                this.selectedTabs = new Set();
+                this.searchTerm = '';
+                
+                this.init();
+            }
+
+            init() {
+                this.createDefaultSession();
+                this.setupEventListeners();
+                this.generateSampleData();
+                this.render();
+                this.updateStats();
+            }
+
+            createDefaultSession() {
+                if (!this.sessions.default) {
+                    this.sessions.default = {
+                        name: 'Default Session',
+                        description: 'Your main tab collection',
+                        tabs: [],
+                        created: new Date().toISOString(),
+                        lastModified: new Date().toISOString()
+                    };
+                }
+            }
+
+            setupEventListeners() {
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    this.searchTerm = e.target.value.toLowerCase();
+                    this.renderTabs();
+                });
+
+                // Close modal when clicking outside
+                document.getElementById('newSessionModal').addEventListener('click', (e) => {
+                    if (e.target.id === 'newSessionModal') {
+                        this.closeModal();
+                    }
+                });
+
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey || e.metaKey) {
+                        switch(e.key) {
+                            case 's':
+                                e.preventDefault();
+                                this.addCurrentTab();
+                                break;
+                            case 'f':
+                                e.preventDefault();
+                                document.getElementById('searchInput').focus();
+                                break;
+                            case 'a':
+                                e.preventDefault();
+                                this.selectAll();
+                                break;
+                        }
+                    }
+                });
+            }
+
+            generateSampleData() {
+                if (Object.keys(this.sessions).length === 1 && this.sessions.default.tabs.length === 0) {
+                    const sampleTabs = [
+                        { title: 'GitHub - Your repositories', url: 'https://github.com', domain: 'github.com', favicon: 'G', saved: new Date(Date.now() - 86400000).toISOString() },
+                        { title: 'Stack Overflow - Where developers learn', url: 'https://stackoverflow.com', domain: 'stackoverflow.com', favicon: 'SO', saved: new Date(Date.now() - 3600000).toISOString() },
+                        { title: 'Apple Developer Documentation', url: 'https://developer.apple.com', domain: 'developer.apple.com', favicon: 'A', saved: new Date(Date.now() - 7200000).toISOString() },
+                        { title: 'MDN Web Docs', url: 'https://developer.mozilla.org', domain: 'developer.mozilla.org', favicon: 'MDN', saved: new Date().toISOString() },
+                        { title: 'CodePen - Online Code Editor', url: 'https://codepen.io', domain: 'codepen.io', favicon: 'CP', saved: new Date(Date.now() - 1800000).toISOString() },
+                        { title: 'Dribbble - Design inspiration', url: 'https://dribbble.com', domain: 'dribbble.com', favicon: 'D', saved: new Date(Date.now() - 5400000).toISOString() }
+                    ];
+
+                    this.sessions.default.tabs = sampleTabs;
+                    
+                    // Create work session
+                    this.sessions.work = {
+                        name: 'Work Projects',
+                        description: 'Development and design resources',
+                        tabs: [
+                            { title: 'Figma - Design tool', url: 'https://figma.com', domain: 'figma.com', favicon: 'F', saved: new Date(Date.now() - 86400000).toISOString() },
+                            { title: 'Slack - Team communication', url: 'https://slack.com', domain: 'slack.com', favicon: 'S', saved: new Date(Date.now() - 3600000).toISOString() },
+                            { title: 'Linear - Issue tracking', url: 'https://linear.app', domain: 'linear.app', favicon: 'L', saved: new Date().toISOString() }
+                        ],
+                        created: new Date(Date.now() - 86400000).toISOString(),
+                        lastModified: new Date().toISOString()
+                    };
+
+                    // Create research session
+                    this.sessions.research = {
+                        name: 'Research & Learning',
+                        description: 'Educational and reference materials',
+                        tabs: [
+                            { title: 'MIT OpenCourseWare', url: 'https://ocw.mit.edu', domain: 'ocw.mit.edu', favicon: 'MIT', saved: new Date(Date.now() - 172800000).toISOString() },
+                            { title: 'arXiv.org e-Print archive', url: 'https://arxiv.org', domain: 'arxiv.org', favicon: 'arX', saved: new Date(Date.now() - 259200000).toISOString() }
+                        ],
+                        created: new Date(Date.now() - 172800000).toISOString(),
+                        lastModified: new Date(Date.now() - 86400000).toISOString()
+                    };
+
+                    this.saveData();
+                }
+            }
+
+            addCurrentTab() {
+                // Simulate adding current tab (in real implementation, this would use browser APIs)
+                const currentTab = {
+                    title: 'New Tab - ' + new Date().toLocaleTimeString(),
+                    url: 'https://example.com/page-' + Math.floor(Math.random() * 1000),
+                    domain: 'example.com',
+                    favicon: Math.random() > 0.5 ? '🌐' : 'E',
+                    saved: new Date().toISOString()
+                };
+
+                this.sessions[this.currentSession].tabs.unshift(currentTab);
+                this.sessions[this.currentSession].lastModified = new Date().toISOString();
+                this.saveData();
+                this.render();
+                this.updateStats();
+                this.showToast('Tab saved successfully!');
+            }
+
+            importTabs() {
+                // Simulate importing multiple tabs
+                const importedTabs = [
+                    { title: 'Imported Tab 1', url: 'https://imported1.com', domain: 'imported1.com', favicon: 'I1', saved: new Date().toISOString() },
+                    { title: 'Imported Tab 2', url: 'https://imported2.com', domain: 'imported2.com', favicon: 'I2', saved: new Date().toISOString() },
+                    { title: 'Imported Tab 3', url: 'https://imported3.com', domain: 'imported3.com', favicon: 'I3', saved: new Date().toISOString() }
+                ];
+
+                this.sessions[this.currentSession].tabs.unshift(...importedTabs);
+                this.sessions[this.currentSession].lastModified = new Date().toISOString();
+                this.saveData();
+                this.render();
+                this.updateStats();
+                this.showToast(`Imported ${importedTabs.length} tabs successfully!`);
+            }
+
+            exportData() {
+                const dataStr = JSON.stringify(this.sessions, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `tabflow-export-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.showToast('Data exported successfully!');
+            }
+
+            showNewSessionModal() {
+                document.getElementById('newSessionModal').classList.add('show');
+                document.getElementById('sessionNameInput').focus();
+            }
+
+            closeModal() {
+                document.getElementById('newSessionModal').classList.remove('show');
+                document.getElementById('sessionNameInput').value = '';
+                document.getElementById('sessionDescInput').value = '';
+            }
+
+            createSession() {
+                const name = document.getElementById('sessionNameInput').value.trim();
+                const description = document.getElementById('sessionDescInput').value.trim();
+
+                if (!name) {
+                    alert('Please enter a session name');
+                    return;
+                }
+
+                const sessionId = name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+                
+                if (this.sessions[sessionId]) {
+                    alert('A session with this name already exists');
+                    return;
+                }
+
+                this.sessions[sessionId] = {
+                    name,
+                    description,
+                    tabs: [],
+                    created: new Date().toISOString(),
+                    lastModified: new Date().toISOString()
+                };
+
+                this.saveData();
+                this.closeModal();
+                this.switchSession(sessionId);
+                this.render();
+                this.updateStats();
+                this.showToast('Session created successfully!');
+            }
+
+            switchSession(sessionId) {
+                this.currentSession = sessionId;
+                this.selectedTabs.clear();
+                this.renderTabs();
+            }
+
+            selectAll() {
+                const filteredTabs = this.getFilteredTabs();
+                filteredTabs.forEach((_, index) => {
+                    this.selectedTabs.add(index);
+                });
+                this.renderTabs();
+            }
+
+            openSelected() {
+                if (this.selectedTabs.size === 0) {
+                    this.showToast('No tabs selected');
+                    return;
+                }
+
+                const tabs = this.sessions[this.currentSession].tabs;
+                const selectedUrls = Array.from(this.selectedTabs).map(index => tabs[index]?.url).filter(Boolean);
+                
+                // In a real implementation, this would open tabs in the browser
+                this.showToast(`Would open ${selectedUrls.length} tabs in browser`);
+                console.log('Opening tabs:', selectedUrls);
+            }
+
+            deleteSelected() {
+                if (this.selectedTabs.size === 0) {
+                    this.showToast('No tabs selected');
+                    return;
+                }
+
+                if (!confirm(`Delete ${this.selectedTabs.size} selected tabs?`)) {
+                    return;
+                }
+
+                const tabs = this.sessions[this.currentSession].tabs;
+                const indicesToDelete = Array.from(this.selectedTabs).sort((a, b) => b - a);
+                
+                indicesToDelete.forEach(index => {
+                    tabs.splice(index, 1);
+                });
+
+                this.sessions[this.currentSession].lastModified = new Date().toISOString();
+                this.selectedTabs.clear();
+                this.saveData();
+                this.render();
+                this.updateStats();
+                this.showToast(`Deleted ${indicesToDelete.length} tabs`);
+            }
+
+            deleteTab(sessionId, tabIndex) {
+                if (confirm('Delete this tab?')) {
+                    this.sessions[sessionId].tabs.splice(tabIndex, 1);
+                    this.sessions[sessionId].lastModified = new Date().toISOString();
+                    this.selectedTabs.delete(tabIndex);
+                    this.saveData();
+                    this.render();
+                    this.updateStats();
+                    this.showToast('Tab deleted');
+                }
+            }
+
+            toggleTabSelection(index) {
+                if (this.selectedTabs.has(index)) {
+                    this.selectedTabs.delete(index);
+                } else {
+                    this.selectedTabs.add(index);
+                }
+                this.renderTabs();
+            }
+
+            getFilteredTabs() {
+                const tabs = this.sessions[this.currentSession]?.tabs || [];
+                if (!this.searchTerm) return tabs;
+
+                return tabs.filter(tab => 
+                    tab.title.toLowerCase().includes(this.searchTerm) ||
+                    tab.url.toLowerCase().includes(this.searchTerm) ||
+                    tab.domain.toLowerCase().includes(this.searchTerm)
+                );
+            }
+
+            render() {
+                this.renderSessions();
+                this.renderTabs();
+            }
+
+            renderSessions() {
+                const sessionList = document.getElementById('sessionList');
+                sessionList.innerHTML = '';
+
+                Object.entries(this.sessions).forEach(([id, session]) => {
+                    const li = document.createElement('li');
+                    li.className = `session-item ${id === this.currentSession ? 'active' : ''}`;
+                    li.onclick = () => this.switchSession(id);
+                    
+                    li.innerHTML = `
+                        <div>
+                            <div class="session-name">${session.name}</div>
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
+                                ${session.description || 'No description'}
+                            </div>
+                        </div>
+                        <span class="session-count">${session.tabs.length}</span>
+                    `;
+                    
+                    sessionList.appendChild(li);
+                });
+            }
+
+            renderTabs() {
+                const tabsGrid = document.getElementById('tabsGrid');
+                const currentSessionTitle = document.getElementById('currentSessionTitle');
+                
+                const session = this.sessions[this.currentSession];
+                currentSessionTitle.textContent = session ? session.name : 'All Tabs';
+                
+                const filteredTabs = this.getFilteredTabs();
+                
+                if (filteredTabs.length === 0) {
+                    tabsGrid.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1 / -1;">
+                            <div class="empty-icon">📭</div>
+                            <h3>No tabs found</h3>
+                            <p>${this.searchTerm ? 'Try adjusting your search terms' : 'Add some tabs to get started'}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                tabsGrid.innerHTML = '';
+                
+                filteredTabs.forEach((tab, index) => {
+                    const originalIndex = this.sessions[this.currentSession].tabs.indexOf(tab);
+                    const isSelected = this.selectedTabs.has(originalIndex);
+                    
+                    const tabCard = document.createElement('div');
+                    tabCard.className = `tab-card ${isSelected ? 'selected' : ''}`;
+                    tabCard.style.borderColor = isSelected ? 'var(--primary)' : '';
+                    tabCard.style.background = isSelected ? 'rgba(0, 122, 255, 0.05)' : '';
+                    
+                    const timeAgo = this.getTimeAgo(new Date(tab.saved));
+                    const estimatedMemory = Math.floor(Math.random() * 50) + 10;
+                    
+                    tabCard.innerHTML = `
+                        <div class="tab-header">
+                            <div class="favicon">${tab.favicon}</div>
+                            <div class="tab-title" title="${tab.title}">${tab.title}</div>
+                            <div class="tab-actions">
+                                <button class="action-btn" onclick="tabManager.toggleTabSelection(${originalIndex})" title="Select">
+                                    ${isSelected ? '✓' : '☐'}
+                                </button>
+                                <button class="action-btn" onclick="window.open('${tab.url}', '_blank')" title="Open">
+                                    🔗
+                                </button>
+                                <button class="action-btn" onclick="tabManager.deleteTab('${this.currentSession}', ${originalIndex})" title="Delete">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                        <div class="tab-url" title="${tab.url}">${tab.url}</div>
+                        <div class="tab-meta">
+                            <span>Saved ${timeAgo}</span>
+                            <span>${estimatedMemory}MB</span>
+                        </div>
+                    `;
+                    
+                    tabCard.onclick = (e) => {
+                        if (!e.target.closest('.tab-actions')) {
+                            this.toggleTabSelection(originalIndex);
+                        }
+                    };
+                    
+                    tabsGrid.appendChild(tabCard);
+                });
+            }
+
+            updateStats() {
+                const totalTabs = Object.values(this.sessions).reduce((sum, session) => sum + session.tabs.length, 0);
+                const totalSessions = Object.keys(this.sessions).length;
+                
+                const today = new Date().toDateString();
+                const savedToday = Object.values(this.sessions).reduce((sum, session) => {
+                    return sum + session.tabs.filter(tab => new Date(tab.saved).toDateString() === today).length;
+                }, 0);
+                
+                const memoryFreed = totalTabs * 25; // Estimate 25MB per tab
+                
+                document.getElementById('totalTabs').textContent = totalTabs;
+                document.getElementById('totalSessions').textContent = totalSessions;
+                document.getElementById('savedToday').textContent = savedToday;
+                document.getElementById('memoryFreed').textContent = memoryFreed;
+            }
+
+            getTimeAgo(date) {
+                const now = new Date();
+                const diff = now - date;
+                const minutes = Math.floor(diff / 60000);
+                const hours = Math.floor(diff / 3600000);
+                const days = Math.floor(diff / 86400000);
+                
+                if (minutes < 1) return 'just now';
+                if (minutes < 60) return `${minutes}m ago`;
+                if (hours < 24) return `${hours}h ago`;
+                return `${days}d ago`;
+            }
+
+            showToast(message) {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+
+            saveData() {
+                // In a real implementation, this would use chrome.storage or similar
+                const data = JSON.stringify(this.sessions);
+                document.cookie = `tabflow_data=${encodeURIComponent(data)}; expires=${new Date(Date.now() + 365*24*60*60*1000).toUTCString()}; path=/`;
+            }
+
+            loadData() {
+                try {
+                    const cookies = document.cookie.split(';');
+                    const dataCookie = cookies.find(cookie => cookie.trim().startsWith('tabflow_data='));
+                    if (dataCookie) {
+                        const data = decodeURIComponent(dataCookie.split('=')[1]);
+                        return JSON.parse(data);
+                    }
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                }
+                return null;
+            }
+        }
+
+        // Global functions for HTML onclick handlers
+        let tabManager;
+
+        function addCurrentTab() {
+            tabManager.addCurrentTab();
+        }
+
+        function importTabs() {
+            tabManager.importTabs();
+        }
+
+        function exportData() {
+            tabManager.exportData();
+        }
+
+        function showNewSessionModal() {
+            tabManager.showNewSessionModal();
+        }
+
+        function closeModal() {
+            tabManager.closeModal();
+        }
+
+        function createSession() {
+            tabManager.createSession();
+        }
+
+        function selectAll() {
+            tabManager.selectAll();
+        }
+
+        function openSelected() {
+            tabManager.openSelected();
+        }
+
+        function deleteSelected() {
+            tabManager.deleteSelected();
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            tabManager = new TabManager();
+        });
+
+        // Add some CSS for selected state
+        const additionalCSS = `
+            .tab-card.selected {
+                border-color: var(--primary) !important;
+                background: rgba(0, 122, 255, 0.05) !important;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(0, 122, 255, 0.2);
+            }
+            
+            .session-item:active {
+                transform: scale(0.98);
+            }
+            
+            .tab-card:active {
+                transform: scale(0.98) translateY(-2px);
+            }
+            
+            .btn:active {
+                transform: scale(0.95);
+            }
+            
+            .floating-action:active {
+                transform: scale(1.05);
+            }
+            
+            .action-btn:hover {
+                background: var(--primary);
+                color: white;
+            }
+            
+            @media (prefers-reduced-motion: reduce) {
+                *, *::before, *::after {
+                    animation-duration: 0.01ms !important;
+                    animation-iteration-count: 1 !important;
+                    transition-duration: 0.01ms !important;
+                }
+            }
+            
+            .stats {
+                animation-delay: 0.2s;
+            }
+            
+            .main-content {
+                animation-delay: 0.4s;
+            }
+            
+            .floating-action {
+                animation: pulse 3s infinite;
+            }
+            
+            @keyframes shimmer {
+                0% { background-position: -200px 0; }
+                100% { background-position: calc(200px + 100%) 0; }
+            }
+            
+            .tab-card::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -200px;
+                width: 200px;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+                animation: shimmer 3s infinite;
+                pointer-events: none;
+            }
+        `;
+        
+        const style = document.createElement('style');
+        style.textContent = additionalCSS;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
