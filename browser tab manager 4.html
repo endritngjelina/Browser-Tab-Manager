@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TabFlow Pro - Advanced Tab Management System</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #00c9ff 0%, #92fe9d 100%);
+            --warning-gradient: linear-gradient(135deg, #fc466b 0%, #3f5efb 100%);
+            --danger-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            --glass-gradient: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            
+            --bg-primary: #0a0e27;
+            --bg-secondary: #151937;
+            --bg-tertiary: #1e2749;
+            --bg-quaternary: #252c4a;
+            --bg-hover: #2d3561;
+            --bg-glass: rgba(255, 255, 255, 0.03);
+            --bg-glass-hover: rgba(255, 255, 255, 0.08);
+            
+            --text-primary: #ffffff;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --text-accent: #8b5cf6;
+            
+            --border-color: rgba(148, 163, 184, 0.1);
+            --border-hover: rgba(148, 163, 184, 0.2);
+            --border-focus: rgba(139, 92, 246, 0.5);
+            
+            --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+            --shadow-medium: 0 4px 6px rgba(0, 0, 0, 0.07), 0 10px 20px rgba(0, 0, 0, 0.1);
+            --shadow-heavy: 0 10px 25px rgba(0, 0, 0, 0.15), 0 20px 40px rgba(0, 0, 0, 0.1);
+            --shadow-glow: 0 0 20px rgba(139, 92, 246, 0.3);
+            --shadow-neon: 0 0 5px rgba(139, 92, 246, 0.5), 0 0 10px rgba(139, 92, 246, 0.3), 0 0 15px rgba(139, 92, 246, 0.2);
+            
+            --border-radius-sm: 8px;
+            --border-radius: 12px;
+            --border-radius-lg: 16px;
+            --border-radius-xl: 24px;
+            
+            --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-2xl: 3rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Inter', sans-serif;
+            background: radial-gradient(ellipse at center, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(21, 25, 55, 0.8);
+            backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid var(--border-color);
+            padding: var(--spacing-lg) var(--spacing-xl);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--primary-gradient);
+            opacity: 0.5;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: var(--transition);
+            transform-origin: left;
+        }
+
+        .logo:hover::after {
+            transform: scaleX(1);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: logoSpin 3s linear infinite;
+        }
+
+        @keyframes logoSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: center;
+        }
+
+        .btn {
+            padding: var(--spacing-md) var(--spacing-xl);
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            text-decoration: none;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+            backdrop-filter: blur(10px);
+            transform-style: preserve-3d;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: var(--shadow-medium);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: var(--shadow-heavy), var(--shadow-glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-glass);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px) saturate(120%);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-glass-hover);
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: var(--transition-slow);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Stats Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: var(--spacing-xl);
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .stat-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px) saturate(120%);
+            padding: var(--spacing-xl);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: var(--transition);
+            transform-origin: left;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: var(--transition);
+            transform: scale(0);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-heavy);
+            border-color: var(--border-hover);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-card:hover::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-sm);
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-2xl);
+            flex-wrap: wrap;
+            gap: var(--spacing-lg);
+            padding: var(--spacing-lg);
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px) saturate(120%);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 450px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: var(--spacing-md) var(--spacing-md) var(--spacing-md) var(--spacing-2xl);
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1), var(--shadow-neon);
+            background: var(--bg-glass-hover);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: var(--spacing-md);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: var(--spacing-sm);
+            background: var(--bg-quaternary);
+            padding: var(--spacing-xs);
+            border-radius: var(--border-radius-xl);
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-btn {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            background: transparent;
+            border: none;
+            border-radius: var(--border-radius-lg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.875rem;
+            font-weight: 600;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: var(--transition);
+            border-radius: var(--border-radius-lg);
+        }
+
+        .filter-btn:hover {
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .filter-btn:hover::before {
+            opacity: 0.1;
+        }
+
+        .filter-btn.active {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active::before {
+            opacity: 0;
+        }
+
+        /* Session Groups */
+        .sessions-container {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xl);
+        }
+
+        .session-group {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px) saturate(120%);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .session-group::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--glass-gradient);
+            opacity: 0;
+            transition: var(--transition);
+            pointer-events: none;
+        }
+
+        .session-group:hover {
+            box-shadow: var(--shadow-heavy);
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+        }
+
+        .session-group:hover::before {
+            opacity: 1;
+        }
+
+        .session-header {
+            padding: var(--spacing-xl);
+            background: var(--bg-quaternary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .session-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.1), transparent);
+            transition: var(--transition-slow);
+        }
+
+        .session-header:hover::before {
+            left: 100%;
+        }
+
+        .session-header:hover {
+            background: var(--bg-hover);
+        }
+
+        .session-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+        }
+
+        .session-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius);
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-medium);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .session-icon::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: var(--primary-gradient);
+            border-radius: var(--border-radius);
+            z-index: -1;
+            filter: blur(4px);
+            opacity: 0.7;
+        }
+
+        .session-details h3 {
+            font-size: 1.25rem;
+            margin-bottom: var(--spacing-xs);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), var(--text-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .session-meta {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            display: flex;
+            gap: var(--spacing-lg);
+            font-weight: 500;
+        }
+
+        .session-meta span {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .session-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            opacity: 0.7;
+            transition: var(--transition);
+        }
+
+        .session-group:hover .session-actions {
+            opacity: 1;
+            font-size: 0.85rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: var(--spacing-sm);
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(139, 92, 246, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            background: var(--bg-glass-hover);
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .action-btn:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .action-btn.danger:hover {
+            background: var(--danger-gradient);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(255, 154, 158, 0.4);
+        }
+
+        .tabs-container {
+            padding: 0;
+            display: none;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .tabs-container.expanded {
+            display: block;
+            animation: slideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                max-height: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                max-height: 2000px;
+                transform: translateY(0);
+            }
+        }
+
+        .tabs-grid {
+            display: grid;
+            gap: 1px;
+            padding: var(--spacing-lg);
+            background: var(--border-color);
+            border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
+        }
+
+        .tab-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+            padding: var(--spacing-lg);
+            background: var(--bg-secondary);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--border-radius-sm);
+        }
+
+        .tab-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary-gradient);
+            transform: scaleY(0);
+            transition: var(--transition);
+            transform-origin: bottom;
+        }
+
+        .tab-item:hover {
+            background: var(--bg-tertiary);
+            transform: translateX(8px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .tab-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .tab-favicon {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--border-radius-sm);
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-light);
+            position: relative;
+        }
+
+        .tab-favicon::after {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            right: -1px;
+            bottom: -1px;
+            background: var(--primary-gradient);
+            border-radius: var(--border-radius-sm);
+            z-index: -1;
+            filter: blur(2px);
+            opacity: 0.5;
+        }
+
+        .tab-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tab-title {
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .tab-url {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+
+        .tab-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+            opacity: 0;
+            transition: var(--transition);
+            transform: translateX(10px);
+        }
+
+        .tab-item:hover .tab-actions {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px) saturate(120%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            backdrop-filter: blur(20px) saturate(120%);
+            border-radius: var(--border-radius-lg);
+            padding: var(--spacing-2xl);
+            max-width: 550px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: scale(0.9) translateY(20px);
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-heavy);
+            position: relative;
+        }
+
+        .modal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-gradient);
+            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-2xl);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .close-btn {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: var(--spacing-sm);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: var(--danger-gradient);
+            color: white;
+            border-color: transparent;
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--spacing-sm);
+            font-weight: 700;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--spacing-lg);
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            color: var(--text-primary);
+            transition: var(--transition);
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1), var(--shadow-neon);
+            background: var(--bg-glass-hover);
+            transform: scale(1.01);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: var(--spacing-xl);
+            right: var(--spacing-xl);
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .toast {
+            padding: var(--spacing-lg) var(--spacing-xl);
+            border-radius: var(--border-radius-lg);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            min-width: 320px;
+            transform: translateX(400px) scale(0.8);
+            transition: var(--transition);
+            box-shadow: var(--shadow-heavy);
+            backdrop-filter: blur(20px) saturate(120%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateX(0) scale(1);
+        }
+
+        .toast.success {
+            background: var(--success-gradient);
+            box-shadow: var(--shadow-heavy), 0 0 20px rgba(0, 201, 255, 0.3);
+        }
+
+        .toast.error {
+            background: var(--danger-gradient);
+            box-shadow: var(--shadow-heavy), 0 0 20px rgba(255, 154, 158, 0.3);
+        }
+
+        .toast.warning {
+            background: var(--warning-gradient);
+            box-shadow: var(--shadow-heavy), 0 0 20px rgba(252, 70, 107, 0.3);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-2xl) var(--spacing-xl);
+            color: var(--text-muted);
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px) saturate(120%);
+            border-radius: var(--border-radius-lg);
+            border: 2px dashed var(--border-color);
+            margin: var(--spacing-2xl) 0;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.6;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .empty-title {
+            font-size: 1.75rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-container {
+                max-width: none;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .session-header {
+                padding: 1rem;
+            }
+
+            .session-info {
+                gap: 0.75rem;
+            }
+
+            .session-actions {
+                flex-wrap: wrap;
+            }
+
+            .modal {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--text-primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Context Menu */
+        .context-menu {
+            position: fixed;
+            background: var(--bg-secondary);
+            backdrop-filter: blur(20px) saturate(120%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-sm) 0;
+            box-shadow: var(--shadow-heavy);
+            z-index: 2500;
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.9) translateY(-10px);
+            transition: var(--transition);
+        }
+
+        .context-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+        }
+
+        .context-menu-item {
+            padding: var(--spacing-md) var(--spacing-lg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            color: var(--text-secondary);
+            transition: var(--transition);
+            font-size: 0.9rem;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .context-menu-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary-gradient);
+            transform: scaleY(0);
+            transition: var(--transition);
+        }
+
+        .context-menu-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            padding-left: calc(var(--spacing-lg) + var(--spacing-xs));
+        }
+
+        .context-menu-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .context-menu-item.danger:hover {
+            background: var(--danger-gradient);
+            color: white;
+        }
+
+        .context-menu-item.danger:hover::before {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+
+        /* Staggered animations for session cards */
+        .session-group:nth-child(1) { animation-delay: 0.1s; }
+        .session-group:nth-child(2) { animation-delay: 0.2s; }
+        .session-group:nth-child(3) { animation-delay: 0.3s; }
+        .session-group:nth-child(4) { animation-delay: 0.4s; }
+        .session-group:nth-child(5) { animation-delay: 0.5s; }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--text-accent);
+            animation: spin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Enhanced scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+        }
+
+        /* Focus indicators for accessibility */
+        .btn:focus,
+        .action-btn:focus,
+        .filter-btn:focus {
+            outline: 2px solid var(--text-accent);
+            outline-offset: 2px;
+        }
+
+        /* Responsive enhancements */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: var(--spacing-lg);
+                align-items: stretch;
+            }
+
+            .header-actions {
+                flex-wrap: wrap;
+                gap: var(--spacing-sm);
+                justify-content: center;
+            }
+
+            .btn {
+                padding: var(--spacing-sm) var(--spacing-lg);
+                font-size: 0.8rem;
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .main-content {
+                padding: var(--spacing-lg);
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: var(--spacing-lg);
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: var(--spacing-lg);
+                padding: var(--spacing-lg);
+            }
+
+            .search-container {
+                max-width: none;
+            }
+
+            .filter-buttons {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .session-header {
+                padding: var(--spacing-lg);
+                flex-direction: column;
+                align-items: stretch;
+                gap: var(--spacing-lg);
+            }
+
+            .session-info {
+                gap: var(--spacing-md);
+            }
+
+            .session-actions {
+                flex-wrap: wrap;
+                justify-content: center;
+                opacity: 1;
+            }
+
+            .tabs-grid {
+                padding: var(--spacing-md);
+                gap: 2px;
+            }
+
+            .tab-item {
+                padding: var(--spacing-md);
+                gap: var(--spacing-md);
+            }
+
+            .tab-actions {
+                opacity: 1;
+                transform: translateX(0);
+                position: static;
+            }
+
+            .modal {
+                padding: var(--spacing-xl);
+                margin: var(--spacing-md);
+                width: calc(100% - var(--spacing-xl));
+            }
+
+            .toast-container {
+                top: var(--spacing-md);
+                right: var(--spacing-md);
+                left: var(--spacing-md);
+            }
+
+            .toast {
+                min-width: auto;
+                width: 100%;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .logo-icon {
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .session-details h3 {
+                font-size: 1.1rem;
+            }
+
+            .session-meta {
+                flex-direction: column;
+                gap: var(--spacing-xs);
+            }
+
+            .tab-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--spacing-sm);
+            }
+
+            .tab-content {
+                width: 100%;
+            }
+
+            .tab-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --border-color: rgba(255, 255, 255, 0.3);
+                --border-hover: rgba(255, 255, 255, 0.5);
+                --text-muted: #a0a0a0;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">TF</div>
+                    TabFlow Pro
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="importBtn">
+                        📥 Import
+                    </button>
+                    <button class="btn btn-secondary" id="exportBtn">
+                        📤 Export
+                    </button>
+                    <button class="btn btn-primary" id="saveCurrentBtn">
+                        💾 Save Current Tabs
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Stats Dashboard -->
+            <div class="stats-grid fade-in-up">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTabsCount">0</div>
+                    <div class="stat-label">Total Tabs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="sessionsCount">0</div>
+                    <div class="stat-label">Saved Sessions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="todayTabsCount">0</div>
+                    <div class="stat-label">Tabs Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="memoryFreed">0MB</div>
+                    <div class="stat-label">Memory Freed</div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search tabs and sessions...">
+                </div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="today">Today</button>
+                    <button class="filter-btn" data-filter="week">This Week</button>
+                    <button class="filter-btn" data-filter="favorites">Favorites</button>
+                </div>
+            </div>
+
+            <!-- Sessions Container -->
+            <div class="sessions-container" id="sessionsContainer">
+                <!-- Sessions will be dynamically populated here -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">📑</div>
+                <div class="empty-title">No saved sessions yet</div>
+                <p>Click "Save Current Tabs" to create your first session</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Creating/Editing Sessions -->
+    <div class="modal-overlay" id="sessionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Create New Session</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="sessionForm">
+                <div class="form-group">
+                    <label class="form-label">Session Name</label>
+                    <input type="text" class="form-input" id="sessionName" placeholder="e.g., Research Project, Shopping" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description (optional)</label>
+                    <input type="text" class="form-input" id="sessionDescription" placeholder="Brief description of this session">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tags (comma-separated)</label>
+                    <input type="text" class="form-input" id="sessionTags" placeholder="work, research, personal">
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Session</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu">
+        <div class="context-menu-item" data-action="open">
+            🔗 Open Link
+        </div>
+        <div class="context-menu-item" data-action="copy">
+            📋 Copy URL
+        </div>
+        <div class="context-menu-item" data-action="favorite">
+            ⭐ Add to Favorites
+        </div>
+        <div class="context-menu-item" data-action="move">
+            📁 Move to Session
+        </div>
+        <div class="context-menu-item danger" data-action="delete">
+            🗑️ Delete
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        class TabFlowPro {
+            constructor() {
+                this.sessions = this.loadData('sessions') || [];
+                this.settings = this.loadData('settings') || { theme: 'dark', autoSave: true };
+                this.currentFilter = 'all';
+                this.searchQuery = '';
+                this.selectedTab = null;
+                this.contextMenuTarget = null;
+
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.render();
+                this.updateStats();
+                this.simulateCurrentTabs(); // For demo purposes
+            }
+
+            bindEvents() {
+                // Header actions
+                document.getElementById('saveCurrentBtn').addEventListener('click', () => this.openSessionModal());
+                document.getElementById('importBtn').addEventListener('click', () => this.importSessions());
+                document.getElementById('exportBtn').addEventListener('click', () => this.exportSessions());
+
+                // Search and filters
+                document.getElementById('searchInput').addEventListener('input', (e) => {
+                    this.searchQuery = e.target.value.toLowerCase();
+                    this.render();
+                });
+
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentFilter = e.target.dataset.filter;
+                        this.render();
+                    });
+                });
+
+                // Modal events
+                document.getElementById('closeModal').addEventListener('click', () => this.closeModal());
+                document.getElementById('cancelBtn').addEventListener('click', () => this.closeModal());
+                document.getElementById('sessionForm').addEventListener('submit', (e) => this.handleSessionSubmit(e));
+
+                // Context menu
+                document.addEventListener('click', () => this.hideContextMenu());
+                document.getElementById('contextMenu').addEventListener('click', (e) => {
+                    if (e.target.dataset.action) {
+                        this.handleContextAction(e.target.dataset.action);
+                    }
+                });
+
+                // Global keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey || e.metaKey) {
+                        switch(e.key) {
+                            case 's':
+                                e.preventDefault();
+                                this.openSessionModal();
+                                break;
+                            case 'f':
+                                e.preventDefault();
+                                document.getElementById('searchInput').focus();
+                                break;
+                        }
+                    }
+                    if (e.key === 'Escape') {
+                        this.closeModal();
+                        this.hideContextMenu();
+                    }
+                });
+            }
+
+            simulateCurrentTabs() {
+                // Simulate current browser tabs for demo
+                const demoTabs = [
+                    { title: 'GitHub - TabFlow Pro Repository', url: 'https://github.com/user/tabflow-pro', favicon: 'G' },
+                    { title: 'Amazon Web Services Console', url: 'https://console.aws.amazon.com', favicon: 'A' },
+                    { title: 'React Documentation', url: 'https://reactjs.org/docs', favicon: 'R' },
+                    { title: 'Stack Overflow - JavaScript Questions', url: 'https://stackoverflow.com/questions/tagged/javascript', favicon: 'S' },
+                    { title: 'MDN Web Docs', url: 'https://developer.mozilla.org', favicon: 'M' }
+                ];
+
+                this.currentTabs = demoTabs;
+            }
+
+            openSessionModal(session = null) {
+                const modal = document.getElementById('sessionModal');
+                const title = document.getElementById('modalTitle');
+                const form = document.getElementById('sessionForm');
+
+                if (session) {
+                    title.textContent = 'Edit Session';
+                    document.getElementById('sessionName').value = session.name;
+                    document.getElementById('sessionDescription').value = session.description || '';
+                    document.getElementById('sessionTags').value = session.tags ? session.tags.join(', ') : '';
+                    form.dataset.sessionId = session.id;
+                } else {
+                    title.textContent = 'Save Current Tabs';
+                    form.reset();
+                    delete form.dataset.sessionId;
+                }
+
+                modal.classList.add('active');
+                document.getElementById('sessionName').focus();
+            }
+
+            closeModal() {
+                document.getElementById('sessionModal').classList.remove('active');
+            }
+
+            handleSessionSubmit(e) {
+                e.preventDefault();
+                const form = e.target;
+                const sessionData = {
+                    id: form.dataset.sessionId || this.generateId(),
+                    name: document.getElementById('sessionName').value,
+                    description: document.getElementById('sessionDescription').value,
+                    tags: document.getElementById('sessionTags').value.split(',').map(tag => tag.trim()).filter(Boolean),
+                    tabs: this.currentTabs || [],
+                    createdAt: form.dataset.sessionId ? 
+                        this.sessions.find(s => s.id === form.dataset.sessionId)?.createdAt : Date.now(),
+                    updatedAt: Date.now(),
+                    tabCount: (this.currentTabs || []).length,
+                    isFavorite: false
+                };
+
+                if (form.dataset.sessionId) {
+                    const index = this.sessions.findIndex(s => s.id === form.dataset.sessionId);
+                    this.sessions[index] = sessionData;
+                    this.showToast('Session updated successfully', 'success');
+                } else {
+                    this.sessions.unshift(sessionData);
+                    this.showToast(`Saved ${sessionData.tabCount} tabs to "${sessionData.name}"`, 'success');
+                }
+
+                this.saveData('sessions', this.sessions);
+                this.closeModal();
+                this.render();
+                this.updateStats();
+            }
+
+            deleteSession(sessionId) {
+                if (confirm('Are you sure you want to delete this session? This action cannot be undone.')) {
+                    this.sessions = this.sessions.filter(s => s.id !== sessionId);
+                    this.saveData('sessions', this.sessions);
+                    this.showToast('Session deleted', 'success');
+                    this.render();
+                    this.updateStats();
+                }
+            }
+
+            toggleFavorite(sessionId) {
+                const session = this.sessions.find(s => s.id === sessionId);
+                if (session) {
+                    session.isFavorite = !session.isFavorite;
+                    this.saveData('sessions', this.sessions);
+                    this.showToast(
+                        session.isFavorite ? 'Added to favorites' : 'Removed from favorites', 
+                        'success'
+                    );
+                    this.render();
+                }
+            }
+
+            duplicateSession(sessionId) {
+                const session = this.sessions.find(s => s.id === sessionId);
+                if (session) {
+                    const duplicate = {
+                        ...session,
+                        id: this.generateId(),
+                        name: `${session.name} (Copy)`,
+                        createdAt: Date.now(),
+                        updatedAt: Date.now(),
+                        isFavorite: false
+                    };
+                    this.sessions.unshift(duplicate);
+                    this.saveData('sessions', this.sessions);
+                    this.showToast('Session duplicated', 'success');
+                    this.render();
+                    this.updateStats();
+                }
+            }
+
+            openAllTabs(sessionId) {
+                const session = this.sessions.find(s => s.id === sessionId);
+                if (session) {
+                    session.tabs.forEach((tab, index) => {
+                        // Simulate opening tabs with delay to prevent browser blocking
+                        setTimeout(() => {
+                            window.open(tab.url, '_blank');
+                        }, index * 100);
+                    });
+                    this.showToast(`Opening ${session.tabs.length} tabs...`, 'success');
+                }
+            }
+
+            exportSessions() {
+                const exportData = {
+                    sessions: this.sessions,
+                    exportedAt: Date.now(),
+                    version: '1.0'
+                };
+
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `tabflow-sessions-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+
+                this.showToast('Sessions exported successfully', 'success');
+            }
+
+            importSessions() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            try {
+                                const importData = JSON.parse(e.target.result);
+                                if (importData.sessions && Array.isArray(importData.sessions)) {
+                                    const imported = importData.sessions.filter(session => 
+                                        !this.sessions.some(existing => existing.id === session.id)
+                                    );
+                                    this.sessions.push(...imported);
+                                    this.saveData('sessions', this.sessions);
+                                    this.showToast(`Imported ${imported.length} sessions`, 'success');
+                                    this.render();
+                                    this.updateStats();
+                                } else {
+                                    throw new Error('Invalid file format');
+                                }
+                            } catch (error) {
+                                this.showToast('Failed to import sessions', 'error');
+                            }
+                        };
+                        reader.readAsText(file);
+                    }
+                };
+                input.click();
+            }
+
+            showContextMenu(e, tab, session) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                this.selectedTab = tab;
+                this.selectedSession = session;
+                this.contextMenuTarget = e.target.closest('.tab-item');
+                
+                const menu = document.getElementById('contextMenu');
+                menu.style.left = `${e.pageX}px`;
+                menu.style.top = `${e.pageY}px`;
+                menu.classList.add('active');
+            }
+
+            hideContextMenu() {
+                document.getElementById('contextMenu').classList.remove('active');
+                this.selectedTab = null;
+                this.selectedSession = null;
+                this.contextMenuTarget = null;
+            }
+
+            handleContextAction(action) {
+                if (!this.selectedTab || !this.selectedSession) return;
+
+                switch (action) {
+                    case 'open':
+                        window.open(this.selectedTab.url, '_blank');
+                        break;
+                    case 'copy':
+                        navigator.clipboard.writeText(this.selectedTab.url);
+                        this.showToast('URL copied to clipboard', 'success');
+                        break;
+                    case 'favorite':
+                        this.toggleFavorite(this.selectedSession.id);
+                        break;
+                    case 'delete':
+                        this.deleteTabFromSession(this.selectedSession.id, this.selectedTab);
+                        break;
+                }
+                this.hideContextMenu();
+            }
+
+            deleteTabFromSession(sessionId, tab) {
+                const session = this.sessions.find(s => s.id === sessionId);
+                if (session) {
+                    session.tabs = session.tabs.filter(t => t.url !== tab.url);
+                    session.tabCount = session.tabs.length;
+                    session.updatedAt = Date.now();
+                    
+                    if (session.tabs.length === 0) {
+                        this.deleteSession(sessionId);
+                    } else {
+                        this.saveData('sessions', this.sessions);
+                        this.showToast('Tab removed from session', 'success');
+                        this.render();
+                        this.updateStats();
+                    }
+                }
+            }
+
+            toggleSession(sessionId) {
+                const container = document.querySelector(`[data-session-id="${sessionId}"] .tabs-container`);
+                const isExpanded = container.classList.contains('expanded');
+                
+                // Close all other sessions
+                document.querySelectorAll('.tabs-container.expanded').forEach(el => {
+                    el.classList.remove('expanded');
+                });
+                
+                if (!isExpanded) {
+                    container.classList.add('expanded');
+                }
+            }
+
+            getFilteredSessions() {
+                let filtered = this.sessions;
+
+                // Apply search filter
+                if (this.searchQuery) {
+                    filtered = filtered.filter(session => 
+                        session.name.toLowerCase().includes(this.searchQuery) ||
+                        session.description?.toLowerCase().includes(this.searchQuery) ||
+                        session.tags?.some(tag => tag.toLowerCase().includes(this.searchQuery)) ||
+                        session.tabs.some(tab => 
+                            tab.title.toLowerCase().includes(this.searchQuery) ||
+                            tab.url.toLowerCase().includes(this.searchQuery)
+                        )
+                    );
+                }
+
+                // Apply time filter
+                const now = Date.now();
+                const oneDay = 24 * 60 * 60 * 1000;
+                const oneWeek = 7 * oneDay;
+
+                switch (this.currentFilter) {
+                    case 'today':
+                        filtered = filtered.filter(session => 
+                            now - session.createdAt < oneDay
+                        );
+                        break;
+                    case 'week':
+                        filtered = filtered.filter(session => 
+                            now - session.createdAt < oneWeek
+                        );
+                        break;
+                    case 'favorites':
+                        filtered = filtered.filter(session => session.isFavorite);
+                        break;
+                }
+
+                return filtered;
+            }
+
+            render() {
+                const container = document.getElementById('sessionsContainer');
+                const emptyState = document.getElementById('emptyState');
+                const sessions = this.getFilteredSessions();
+
+                if (sessions.length === 0) {
+                    container.innerHTML = '';
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                emptyState.style.display = 'none';
+                container.innerHTML = sessions.map(session => this.renderSession(session)).join('');
+
+                // Bind session events
+                sessions.forEach(session => {
+                    const sessionElement = document.querySelector(`[data-session-id="${session.id}"]`);
+                    
+                    // Session header click
+                    const header = sessionElement.querySelector('.session-header');
+                    header.addEventListener('click', (e) => {
+                        if (!e.target.closest('.session-actions')) {
+                            this.toggleSession(session.id);
+                        }
+                    });
+
+                    // Action buttons
+                    sessionElement.querySelector('[data-action="edit"]')?.addEventListener('click', () => 
+                        this.openSessionModal(session)
+                    );
+                    sessionElement.querySelector('[data-action="duplicate"]')?.addEventListener('click', () => 
+                        this.duplicateSession(session.id)
+                    );
+                    sessionElement.querySelector('[data-action="favorite"]')?.addEventListener('click', () => 
+                        this.toggleFavorite(session.id)
+                    );
+                    sessionElement.querySelector('[data-action="open-all"]')?.addEventListener('click', () => 
+                        this.openAllTabs(session.id)
+                    );
+                    sessionElement.querySelector('[data-action="delete"]')?.addEventListener('click', () => 
+                        this.deleteSession(session.id)
+                    );
+
+                    // Tab events
+                    session.tabs.forEach((tab, index) => {
+                        const tabElement = sessionElement.querySelector(`.tab-item[data-tab-index="${index}"]`);
+                        if (tabElement) {
+                            tabElement.addEventListener('click', () => window.open(tab.url, '_blank'));
+                            tabElement.addEventListener('contextmenu', (e) => 
+                                this.showContextMenu(e, tab, session)
+                            );
+                        }
+                    });
+                });
+            }
+
+            renderSession(session) {
+                const timeAgo = this.getTimeAgo(session.createdAt);
+                const isExpanded = false; // Default to collapsed
+
+                return `
+                    <div class="session-group fade-in-up" data-session-id="${session.id}">
+                        <div class="session-header">
+                            <div class="session-info">
+                                <div class="session-icon">${session.name.charAt(0).toUpperCase()}</div>
+                                <div class="session-details">
+                                    <h3>${this.escapeHtml(session.name)} ${session.isFavorite ? '⭐' : ''}</h3>
+                                    <div class="session-meta">
+                                        <span>💾 ${session.tabCount} tabs</span>
+                                        <span>📅 ${timeAgo}</span>
+                                        ${session.tags?.length ? `<span>🏷️ ${session.tags.join(', ')}</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="session-actions">
+                                <button class="action-btn" data-action="edit" title="Edit Session">✏️</button>
+                                <button class="action-btn" data-action="duplicate" title="Duplicate Session">📋</button>
+                                <button class="action-btn" data-action="favorite" title="Toggle Favorite">
+                                    ${session.isFavorite ? '💛' : '🤍'}
+                                </button>
+                                <button class="action-btn" data-action="open-all" title="Open All Tabs">🚀</button>
+                                <button class="action-btn danger" data-action="delete" title="Delete Session">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="tabs-container ${isExpanded ? 'expanded' : ''}">
+                            <div class="tabs-grid">
+                                ${session.tabs.map((tab, index) => this.renderTab(tab, index)).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderTab(tab, index) {
+                const domain = new URL(tab.url).hostname;
+                return `
+                    <div class="tab-item" data-tab-index="${index}">
+                        <div class="tab-favicon">${tab.favicon || domain.charAt(0).toUpperCase()}</div>
+                        <div class="tab-content">
+                            <div class="tab-title">${this.escapeHtml(tab.title)}</div>
+                            <div class="tab-url">${this.escapeHtml(tab.url)}</div>
+                        </div>
+                        <div class="tab-actions">
+                            <button class="action-btn" title="Open in New Tab">🔗</button>
+                            <button class="action-btn" title="Copy URL">📋</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            updateStats() {
+                const totalTabs = this.sessions.reduce((sum, session) => sum + session.tabCount, 0);
+                const todayTabs = this.sessions
+                    .filter(session => Date.now() - session.createdAt < 24 * 60 * 60 * 1000)
+                    .reduce((sum, session) => sum + session.tabCount, 0);
+                const memoryFreed = Math.round(totalTabs * 0.5); // Rough estimate
+
+                document.getElementById('totalTabsCount').textContent = totalTabs;
+                document.getElementById('sessionsCount').textContent = this.sessions.length;
+                document.getElementById('todayTabsCount').textContent = todayTabs;
+                document.getElementById('memoryFreed').textContent = `${memoryFreed}MB`;
+            }
+
+            showToast(message, type = 'success') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                
+                const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : '⚠️';
+                toast.innerHTML = `
+                    <span>${icon}</span>
+                    <span>${message}</span>
+                `;
+
+                container.appendChild(toast);
+                
+                // Trigger animation
+                setTimeout(() => toast.classList.add('show'), 100);
+                
+                // Auto remove
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => container.removeChild(toast), 300);
+                }, 3000);
+            }
+
+            getTimeAgo(timestamp) {
+                const now = Date.now();
+                const diff = now - timestamp;
+                const minutes = Math.floor(diff / (1000 * 60));
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+                if (minutes < 1) return 'Just now';
+                if (minutes < 60) return `${minutes}m ago`;
+                if (hours < 24) return `${hours}h ago`;
+                return `${days}d ago`;
+            }
+
+            generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            loadData(key) {
+                try {
+                    const data = JSON.parse(localStorage.getItem(`tabflow_${key}`));
+                    return data;
+                } catch {
+                    return null;
+                }
+            }
+
+            saveData(key, data) {
+                try {
+                    localStorage.setItem(`tabflow_${key}`, JSON.stringify(data));
+                } catch (error) {
+                    this.showToast('Failed to save data', 'error');
+                }
+            }
+
+            // Initialize with demo data if no sessions exist
+            initDemoData() {
+                if (this.sessions.length === 0) {
+                    const demoSessions = [
+                        {
+                            id: this.generateId(),
+                            name: 'React Development',
+                            description: 'Working on a new React project',
+                            tags: ['development', 'react', 'javascript'],
+                            tabs: [
+                                { title: 'React Docs - Getting Started', url: 'https://reactjs.org/docs/getting-started.html', favicon: 'R' },
+                                { title: 'Create React App', url: 'https://create-react-app.dev/', favicon: 'C' },
+                                { title: 'React Router', url: 'https://reactrouter.com/', favicon: 'R' },
+                                { title: 'Material-UI Components', url: 'https://mui.com/', favicon: 'M' }
+                            ],
+                            createdAt: Date.now() - 2 * 60 * 60 * 1000, // 2 hours ago
+                            updatedAt: Date.now() - 2 * 60 * 60 * 1000,
+                            tabCount: 4,
+                            isFavorite: true
+                        },
+                        {
+                            id: this.generateId(),
+                            name: 'AWS Learning',
+                            description: 'Studying for AWS certification',
+                            tags: ['aws', 'cloud', 'certification'],
+                            tabs: [
+                                { title: 'AWS Console', url: 'https://console.aws.amazon.com/', favicon: 'A' },
+                                { title: 'AWS Documentation', url: 'https://docs.aws.amazon.com/', favicon: 'A' },
+                                { title: 'AWS Training', url: 'https://aws.amazon.com/training/', favicon: 'A' },
+                                { title: 'A Cloud Guru', url: 'https://acloudguru.com/', favicon: 'A' },
+                                { title: 'AWS Well-Architected', url: 'https://aws.amazon.com/architecture/well-architected/', favicon: 'A' }
+                            ],
+                            createdAt: Date.now() - 24 * 60 * 60 * 1000, // 1 day ago
+                            updatedAt: Date.now() - 24 * 60 * 60 * 1000,
+                            tabCount: 5,
+                            isFavorite: false
+                        },
+                        {
+                            id: this.generateId(),
+                            name: 'Job Search',
+                            description: 'Looking for software engineering positions',
+                            tags: ['jobs', 'career', 'interviews'],
+                            tabs: [
+                                { title: 'LinkedIn Jobs', url: 'https://linkedin.com/jobs/', favicon: 'L' },
+                                { title: 'Amazon Jobs', url: 'https://amazon.jobs/', favicon: 'A' },
+                                { title: 'Google Careers', url: 'https://careers.google.com/', favicon: 'G' },
+                                { title: 'LeetCode', url: 'https://leetcode.com/', favicon: 'L' },
+                                { title: 'Glassdoor', url: 'https://glassdoor.com/', favicon: 'G' },
+                                { title: 'HackerRank', url: 'https://hackerrank.com/', favicon: 'H' }
+                            ],
+                            createdAt: Date.now() - 3 * 24 * 60 * 60 * 1000, // 3 days ago
+                            updatedAt: Date.now() - 3 * 24 * 60 * 60 * 1000,
+                            tabCount: 6,
+                            isFavorite: true
+                        }
+                    ];
+
+                    this.sessions = demoSessions;
+                    this.saveData('sessions', this.sessions);
+                }
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = new TabFlowPro();
+            app.initDemoData(); // Add demo data for presentation
+            app.render();
+            app.updateStats();
+
+            // Add some loading animation
+            setTimeout(() => {
+                document.body.classList.add('loaded');
+            }, 500);
+        });
+
+        // Service Worker registration for PWA capabilities
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => console.log('SW registered'))
+                    .catch(error => console.log('SW registration failed'));
+            });
+        }
+    </script>
+</body>
+</html>
