@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TabVault - Advanced Tab Manager</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .control-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .control-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 10px 25px rgba(78, 205, 196, 0.4);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        input, select {
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 25px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            height: fit-content;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sessions-list {
+            margin-top: 20px;
+        }
+
+        .session-item {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .session-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .session-item.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .session-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .session-meta {
+            font-size: 12px;
+            opacity: 0.7;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .tabs-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tabs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .tab-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .tab-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .tab-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .tab-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea10, #764ba210);
+        }
+
+        .tab-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .favicon {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            flex-shrink: 0;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .tab-title {
+            font-weight: 600;
+            font-size: 16px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .tab-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .tab-card:hover .tab-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            padding: 6px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #666;
+        }
+
+        .action-btn:hover {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .tab-url {
+            color: #666;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-bottom: 10px;
+        }
+
+        .tab-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .tab-tags {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .floating-actions {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .fab {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f8f9fa;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .bulk-actions {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .bulk-actions.show {
+            display: flex;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e1e5e9;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .input-group {
+                min-width: auto;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 3000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            border-left: 4px solid #4ecdc4;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .animate-in {
+            animation: slideInUp 0.5s ease forwards;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-layer-group"></i>
+                <h1>TabVault</h1>
+            </div>
+            <p style="margin-bottom: 15px; font-size: 16px; color: #666;">Professional tab management for power users</p>
+            <div class="stats">
+                <div class="stat-card">
+                    <span class="stat-number" id="totalTabs">0</span>
+                    <span>Total Tabs</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="totalSessions">0</span>
+                    <span>Sessions</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="memoryEstimate">0 MB</span>
+                    <span>Memory Estimate</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="selectedCount">0</span>
+                    <span>Selected</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="controls">
+            <div class="control-row">
+                <div class="input-group">
+                    <input type="text" id="searchInput" class="search-box" placeholder="Search tabs by title, URL, or tag...">
+                    <select id="sortSelect">
+                        <option value="title">Sort by Title</option>
+                        <option value="url">Sort by URL</option>
+                        <option value="date">Sort by Date</option>
+                        <option value="domain">Sort by Domain</option>
+                    </select>
+                    <select id="filterSelect">
+                        <option value="all">All Tabs</option>
+                        <option value="selected">Selected Only</option>
+                        <option value="untagged">Untagged</option>
+                        <option value="duplicates">Duplicates</option>
+                    </select>
+                </div>
+            </div>
+            <div class="control-row">
+                <button class="btn" onclick="addSampleTabs()">
+                    <i class="fas fa-plus"></i> Add Sample Tabs
+                </button>
+                <button class="btn btn-success" onclick="openImportModal()">
+                    <i class="fas fa-file-import"></i> Import Tabs
+                </button>
+                <button class="btn btn-secondary" onclick="exportTabs()">
+                    <i class="fas fa-download"></i> Export Selected
+                </button>
+                <button class="btn" onclick="openNewSessionModal()">
+                    <i class="fas fa-folder-plus"></i> New Session
+                </button>
+                <button class="btn" onclick="selectAll()">
+                    <i class="fas fa-check-double"></i> Select All
+                </button>
+                <button class="btn btn-secondary" onclick="deleteSelected()">
+                    <i class="fas fa-trash"></i> Delete Selected
+                </button>
+            </div>
+        </div>
+
+        <div class="bulk-actions" id="bulkActions">
+            <div>
+                <span id="selectedCountText">0 tabs selected</span>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" onclick="tagSelected()">
+                    <i class="fas fa-tag"></i> Tag
+                </button>
+                <button class="btn" onclick="moveToSession()">
+                    <i class="fas fa-folder"></i> Move to Session
+                </button>
+                <button class="btn btn-secondary" onclick="clearSelection()">
+                    <i class="fas fa-times"></i> Clear Selection
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <h3 style="margin-bottom: 15px; color: #333;">Sessions</h3>
+                <button class="btn" onclick="openNewSessionModal()" style="width: 100%; margin-bottom: 15px;">
+                    <i class="fas fa-plus"></i> New Session
+                </button>
+                <div class="sessions-list" id="sessionsList">
+                    <div class="session-item active" data-session="default">
+                        <div class="session-name">Default Session</div>
+                        <div class="session-meta">
+                            <span>0 tabs</span>
+                            <span>Active</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="tabs-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 id="currentSessionName">Default Session</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" onclick="openTabModal()">
+                            <i class="fas fa-plus"></i> Add Tab
+                        </button>
+                        <button class="btn" onclick="refreshCurrentSession()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="tabs-grid" id="tabsGrid">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No tabs in this session</h3>
+                        <p>Add some tabs to get started</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="floating-actions">
+        <button class="fab" onclick="scrollToTop()" title="Scroll to top">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+        <button class="fab" onclick="openTabModal()" title="Add new tab">
+            <i class="fas fa-plus"></i>
+        </button>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="tabModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Tab</h3>
+                <button class="close-btn" onclick="closeModal('tabModal')">&times;</button>
+            </div>
+            <form onsubmit="addTab(event)">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="tabTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>URL</label>
+                    <input type="url" id="tabUrl" required>
+                </div>
+                <div class="form-group">
+                    <label>Tags (comma-separated)</label>
+                    <input type="text" id="tabTags" placeholder="work, important, research">
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="tabNotes" placeholder="Optional notes about this tab"></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">
+                    <i class="fas fa-plus"></i> Add Tab
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="sessionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Session</h3>
+                <button class="close-btn" onclick="closeModal('sessionModal')">&times;</button>
+            </div>
+            <form onsubmit="createSession(event)">
+                <div class="form-group">
+                    <label>Session Name</label>
+                    <input type="text" id="sessionName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="sessionDescription" placeholder="Optional description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Color Theme</label>
+                    <select id="sessionColor">
+                        <option value="blue">Blue</option>
+                        <option value="green">Green</option>
+                        <option value="purple">Purple</option>
+                        <option value="red">Red</option>
+                        <option value="orange">Orange</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">
+                    <i class="fas fa-folder-plus"></i> Create Session
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Import Tabs</h3>
+                <button class="close-btn" onclick="closeModal('importModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Import Format</label>
+                <select id="importFormat">
+                    <option value="json">JSON Export</option>
+                    <option value="bookmarks">Browser Bookmarks HTML</option>
+                    <option value="urls">Plain Text URLs</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Paste Data</label>
+                <textarea id="importData" placeholder="Paste your data here..." style="min-height: 200px;"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Import to Session</label>
+                <select id="importSession">
+                    <option value="default">Default Session</option>
+                </select>
+            </div>
+            <button class="btn" onclick="importTabs()" style="width: 100%;">
+                <i class="fas fa-file-import"></i> Import Tabs
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let appState = {
+            sessions: {
+                'default': {
+                    name: 'Default Session',
+                    description: 'Your main tab collection',
+                    color: 'blue',
+                    tabs: [],
+                    created: new Date(),
+                    modified: new Date()
+                }
+            },
+            currentSession: 'default',
+            selectedTabs: new Set(),
+            searchQuery: '',
+            sortBy: 'title',
+            filterBy: 'all'
+        };
+
+        // Utility Functions
+        function getFavicon(url) {
+            try {
+                const domain = new URL(url).hostname;
+                return `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
+            } catch {
+                return 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><text y="18" font-size="20">🌐</text></svg>';
+            }
+        }
+
+        function getDomain(url) {
+            try {
+                return new URL(url).hostname;
+            } catch {
+                return 'Unknown';
+            }
+        }
+
+        function estimateMemory(tabs) {
+            return Math.round(tabs.length * 2.5); // Rough estimate: 2.5MB per tab
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check' : 'exclamation-triangle'}"></i>
+                <span style="margin-left: 10px;">${message}</span>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        }
+
+        // Session Management
+        function createSession(event) {
+            event.preventDefault();
+            const name = document.getElementById('sessionName').value;
+            const description = document.getElementById('sessionDescription').value;
+            const color = document.getElementById('sessionColor').value;
+            
+            const sessionId = generateId();
+            appState.sessions[sessionId] = {
+                name,
+                description,
+                color,
+                tabs: [],
+                created: new Date(),
+                modified: new Date()
+            };
+            
+            renderSessions();
+            closeModal('sessionModal');
+            showToast(`Session "${name}" created successfully!`);
+            document.getElementById('sessionName').value = '';
+            document.getElementById('sessionDescription').value = '';
+        }
+
+        function switchSession(sessionId) {
+            appState.currentSession = sessionId;
+            appState.selectedTabs.clear();
+            renderTabs();
+            renderSessions();
+            updateStats();
+            document.getElementById('currentSessionName').textContent = appState.sessions[sessionId].name;
+        }
+
+        function deleteSession(sessionId) {
+            if (sessionId === 'default') {
+                showToast('Cannot delete the default session', 'error');
+                return;
+            }
+            
+            if (confirm(`Delete session "${appState.sessions[sessionId].name}"?`)) {
+                delete appState.sessions[sessionId];
+                if (appState.currentSession === sessionId) {
+                    switchSession('default');
+                }
+                renderSessions();
+                showToast('Session deleted successfully!');
+            }
+        }
+
+        // Tab Management
+        function addTab(event) {
+            event.preventDefault();
+            const title = document.getElementById('tabTitle').value;
+            const url = document.getElementById('tabUrl').value;
+            const tags = document.getElementById('tabTags').value.split(',').map(t => t.trim()).filter(t => t);
+            const notes = document.getElementById('tabNotes').value;
+            
+            const tab = {
+                id: generateId(),
+                title,
+                url,
+                tags,
+                notes,
+                favicon: getFavicon(url),
+                domain: getDomain(url),
+                created: new Date(),
+                modified: new Date(),
+                visited: 0
+            };
+            
+            appState.sessions[appState.currentSession].tabs.push(tab);
+            appState.sessions[appState.currentSession].modified = new Date();
+            
+            renderTabs();
+            updateStats();
+            closeModal('tabModal');
+            showToast(`Tab "${title}" added successfully!`);
+            
+            // Clear form
+            document.getElementById('tabTitle').value = '';
+            document.getElementById('tabUrl').value = '';
+            document.getElementById('tabTags').value = '';
+            document.getElementById('tabNotes').value = '';
+        }
+
+        function deleteTab(tabId) {
+            const session = appState.sessions[appState.currentSession];
+            session.tabs = session.tabs.filter(tab => tab.id !== tabId);
+            session.modified = new Date();
+            appState.selectedTabs.delete(tabId);
+            renderTabs();
+            updateStats();
+            showToast('Tab deleted successfully!');
+        }
+
+        function toggleTabSelection(tabId) {
+            if (appState.selectedTabs.has(tabId)) {
+                appState.selectedTabs.delete(tabId);
+            } else {
+                appState.selectedTabs.add(tabId);
+            }
+            renderTabs();
+            updateStats();
+        }
+
+        function openTab(url) {
+            window.open(url, '_blank');
+            // Update visit count
+            const session = appState.sessions[appState.currentSession];
+            const tab = session.tabs.find(t => t.url === url);
+            if (tab) {
+                tab.visited++;
+                tab.modified = new Date();
+            }
+        }
+
+        function duplicateTab(tabId) {
+            const session = appState.sessions[appState.currentSession];
+            const originalTab = session.tabs.find(t => t.id === tabId);
+            if (originalTab) {
+                const duplicatedTab = {
+                    ...originalTab,
+                    id: generateId(),
+                    title: originalTab.title + ' (Copy)',
+                    created: new Date(),
+                    modified: new Date(),
+                    visited: 0
+                };
+                session.tabs.push(duplicatedTab);
+                session.modified = new Date();
+                renderTabs();
+                updateStats();
+                showToast('Tab duplicated successfully!');
+            }
+        }
+
+        // Bulk Operations
+        function selectAll() {
+            const session = appState.sessions[appState.currentSession];
+            const filteredTabs = getFilteredTabs(session.tabs);
+            filteredTabs.forEach(tab => appState.selectedTabs.add(tab.id));
+            renderTabs();
+            updateStats();
+        }
+
+        function clearSelection() {
+            appState.selectedTabs.clear();
+            renderTabs();
+            updateStats();
+        }
+
+        function deleteSelected() {
+            if (appState.selectedTabs.size === 0) return;
+            
+            if (confirm(`Delete ${appState.selectedTabs.size} selected tabs?`)) {
+                const session = appState.sessions[appState.currentSession];
+                session.tabs = session.tabs.filter(tab => !appState.selectedTabs.has(tab.id));
+                session.modified = new Date();
+                appState.selectedTabs.clear();
+                renderTabs();
+                updateStats();
+                showToast(`${appState.selectedTabs.size} tabs deleted successfully!`);
+            }
+        }
+
+        function exportTabs() {
+            const session = appState.sessions[appState.currentSession];
+            const tabsToExport = appState.selectedTabs.size > 0 
+                ? session.tabs.filter(tab => appState.selectedTabs.has(tab.id))
+                : session.tabs;
+            
+            const exportData = {
+                exportDate: new Date(),
+                sessionName: session.name,
+                tabs: tabsToExport
+            };
+            
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tabs-${session.name}-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`${tabsToExport.length} tabs exported successfully!`);
+        }
+
+        // Sample Data
+        function addSampleTabs() {
+            const sampleTabs = [
+                {
+                    title: 'Google',
+                    url: 'https://www.google.com',
+                    tags: ['search', 'essential'],
+                    notes: 'Main search engine'
+                },
+                {
+                    title: 'GitHub',
+                    url: 'https://github.com',
+                    tags: ['development', 'code'],
+                    notes: 'Code repository and collaboration'
+                },
+                {
+                    title: 'Stack Overflow',
+                    url: 'https://stackoverflow.com',
+                    tags: ['development', 'help'],
+                    notes: 'Programming Q&A community'
+                },
+                {
+                    title: 'MDN Web Docs',
+                    url: 'https://developer.mozilla.org',
+                    tags: ['development', 'documentation'],
+                    notes: 'Web development documentation'
+                },
+                {
+                    title: 'YouTube',
+                    url: 'https://www.youtube.com',
+                    tags: ['entertainment', 'video'],
+                    notes: 'Video sharing platform'
+                },
+                {
+                    title: 'Twitter',
+                    url: 'https://twitter.com',
+                    tags: ['social', 'news'],
+                    notes: 'Social media and news'
+                },
+                {
+                    title: 'LinkedIn',
+                    url: 'https://www.linkedin.com',
+                    tags: ['professional', 'networking'],
+                    notes: 'Professional networking'
+                },
+                {
+                    title: 'Reddit',
+                    url: 'https://www.reddit.com',
+                    tags: ['social', 'discussion'],
+                    notes: 'Community discussions'
+                }
+            ];
+
+            const session = appState.sessions[appState.currentSession];
+            sampleTabs.forEach(sampleTab => {
+                const tab = {
+                    id: generateId(),
+                    title: sampleTab.title,
+                    url: sampleTab.url,
+                    tags: sampleTab.tags,
+                    notes: sampleTab.notes,
+                    favicon: getFavicon(sampleTab.url),
+                    domain: getDomain(sampleTab.url),
+                    created: new Date(),
+                    modified: new Date(),
+                    visited: Math.floor(Math.random() * 10)
+                };
+                session.tabs.push(tab);
+            });
+
+            session.modified = new Date();
+            renderTabs();
+            updateStats();
+            showToast(`${sampleTabs.length} sample tabs added!`);
+        }
+
+        // Filtering and Sorting
+        function getFilteredTabs(tabs) {
+            let filtered = [...tabs];
+            
+            // Apply search filter
+            if (appState.searchQuery) {
+                const query = appState.searchQuery.toLowerCase();
+                filtered = filtered.filter(tab => 
+                    tab.title.toLowerCase().includes(query) ||
+                    tab.url.toLowerCase().includes(query) ||
+                    tab.tags.some(tag => tag.toLowerCase().includes(query)) ||
+                    tab.notes.toLowerCase().includes(query)
+                );
+            }
+            
+            // Apply category filter
+            switch (appState.filterBy) {
+                case 'selected':
+                    filtered = filtered.filter(tab => appState.selectedTabs.has(tab.id));
+                    break;
+                case 'untagged':
+                    filtered = filtered.filter(tab => tab.tags.length === 0);
+                    break;
+                case 'duplicates':
+                    const urlCounts = {};
+                    tabs.forEach(tab => {
+                        urlCounts[tab.url] = (urlCounts[tab.url] || 0) + 1;
+                    });
+                    filtered = filtered.filter(tab => urlCounts[tab.url] > 1);
+                    break;
+            }
+            
+            // Apply sorting
+            filtered.sort((a, b) => {
+                switch (appState.sortBy) {
+                    case 'title':
+                        return a.title.localeCompare(b.title);
+                    case 'url':
+                        return a.url.localeCompare(b.url);
+                    case 'date':
+                        return new Date(b.created) - new Date(a.created);
+                    case 'domain':
+                        return a.domain.localeCompare(b.domain);
+                    default:
+                        return 0;
+                }
+            });
+            
+            return filtered;
+        }
+
+        // Rendering Functions
+        function renderTabs() {
+            const session = appState.sessions[appState.currentSession];
+            const tabsGrid = document.getElementById('tabsGrid');
+            const filteredTabs = getFilteredTabs(session.tabs);
+            
+            if (filteredTabs.length === 0) {
+                tabsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No tabs found</h3>
+                        <p>${session.tabs.length === 0 ? 'Add some tabs to get started' : 'Try adjusting your search or filters'}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            tabsGrid.innerHTML = filteredTabs.map(tab => `
+                <div class="tab-card ${appState.selectedTabs.has(tab.id) ? 'selected' : ''} animate-in">
+                    <div class="tab-header">
+                        <img class="favicon" src="${tab.favicon}" alt="" onerror="this.style.display='none'; this.nextSibling.style.display='flex';">
+                        <div class="favicon" style="display: none;">🌐</div>
+                        <div class="tab-title">${tab.title}</div>
+                        <div class="tab-actions">
+                            <button class="action-btn" onclick="toggleTabSelection('${tab.id}')" title="Select">
+                                <i class="fas fa-${appState.selectedTabs.has(tab.id) ? 'check-circle' : 'circle'}"></i>
+                            </button>
+                            <button class="action-btn" onclick="openTab('${tab.url}')" title="Open">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                            <button class="action-btn" onclick="duplicateTab('${tab.id}')" title="Duplicate">
+                                <i class="fas fa-clone"></i>
+                            </button>
+                            <button class="action-btn" onclick="deleteTab('${tab.id}')" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="tab-url">${tab.url}</div>
+                    ${tab.notes ? `<div class="tab-notes" style="font-size: 12px; color: #666; margin-bottom: 10px;">${tab.notes}</div>` : ''}
+                    <div class="tab-meta">
+                        <div class="tab-tags">
+                            ${tab.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: flex-end; font-size: 11px;">
+                            <span>${tab.domain}</span>
+                            <span>Visits: ${tab.visited}</span>
+                            <span title="${new Date(tab.created).toLocaleString()}">${formatDate(tab.created)}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Update progress bar
+            const progress = Math.min((filteredTabs.length / 100) * 100, 100);
+            document.getElementById('progressFill').style.width = `${progress}%`;
+        }
+
+        function renderSessions() {
+            const sessionsList = document.getElementById('sessionsList');
+            const importSession = document.getElementById('importSession');
+            
+            const sessionsHTML = Object.entries(appState.sessions).map(([id, session]) => `
+                <div class="session-item ${id === appState.currentSession ? 'active' : ''}" 
+                     data-session="${id}" onclick="switchSession('${id}')">
+                    <div class="session-name">${session.name}</div>
+                    <div class="session-meta">
+                        <span>${session.tabs.length} tabs</span>
+                        ${id !== 'default' ? `<button onclick="event.stopPropagation(); deleteSession('${id}')" style="background: none; border: none; color: #ff6b6b; cursor: pointer;"><i class="fas fa-trash"></i></button>` : '<span>Active</span>'}
+                    </div>
+                </div>
+            `).join('');
+            
+            sessionsList.innerHTML = sessionsHTML;
+            
+            // Update import session options
+            importSession.innerHTML = Object.entries(appState.sessions).map(([id, session]) => 
+                `<option value="${id}">${session.name}</option>`
+            ).join('');
+        }
+
+        function updateStats() {
+            const totalTabs = Object.values(appState.sessions).reduce((sum, session) => sum + session.tabs.length, 0);
+            const currentSession = appState.sessions[appState.currentSession];
+            
+            document.getElementById('totalTabs').textContent = totalTabs;
+            document.getElementById('totalSessions').textContent = Object.keys(appState.sessions).length;
+            document.getElementById('memoryEstimate').textContent = estimateMemory(Object.values(appState.sessions).flatMap(s => s.tabs)) + ' MB';
+            document.getElementById('selectedCount').textContent = appState.selectedTabs.size;
+            
+            // Update bulk actions visibility
+            const bulkActions = document.getElementById('bulkActions');
+            const selectedCountText = document.getElementById('selectedCountText');
+            
+            if (appState.selectedTabs.size > 0) {
+                bulkActions.classList.add('show');
+                selectedCountText.textContent = `${appState.selectedTabs.size} tabs selected`;
+            } else {
+                bulkActions.classList.remove('show');
+            }
+        }
+
+        // Utility Functions
+        function formatDate(date) {
+            const now = new Date();
+            const diff = now - new Date(date);
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            if (days === 0) return 'Today';
+            if (days === 1) return 'Yesterday';
+            if (days < 7) return `${days} days ago`;
+            if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
+            return new Date(date).toLocaleDateString();
+        }
+
+        // Modal Functions
+        function openTabModal() {
+            document.getElementById('tabModal').classList.add('show');
+        }
+
+        function openNewSessionModal() {
+            document.getElementById('sessionModal').classList.add('show');
+        }
+
+        function openImportModal() {
+            document.getElementById('importModal').classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Import/Export Functions
+        function importTabs() {
+            const format = document.getElementById('importFormat').value;
+            const data = document.getElementById('importData').value.trim();
+            const sessionId = document.getElementById('importSession').value;
+            
+            if (!data) {
+                showToast('Please paste some data to import', 'error');
+                return;
+            }
+            
+            try {
+                let importedTabs = [];
+                
+                switch (format) {
+                    case 'json':
+                        const jsonData = JSON.parse(data);
+                        importedTabs = jsonData.tabs || jsonData;
+                        break;
+                    case 'urls':
+                        const urls = data.split('\n').filter(line => line.trim());
+                        importedTabs = urls.map(url => ({
+                            title: getDomain(url),
+                            url: url.trim(),
+                            tags: [],
+                            notes: ''
+                        }));
+                        break;
+                    case 'bookmarks':
+                        // Simple HTML bookmark parsing
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(data, 'text/html');
+                        const links = doc.querySelectorAll('a[href]');
+                        importedTabs = Array.from(links).map(link => ({
+                            title: link.textContent || getDomain(link.href),
+                            url: link.href,
+                            tags: [],
+                            notes: ''
+                        }));
+                        break;
+                }
+                
+                const session = appState.sessions[sessionId];
+                importedTabs.forEach(importedTab => {
+                    const tab = {
+                        id: generateId(),
+                        title: importedTab.title,
+                        url: importedTab.url,
+                        tags: importedTab.tags || [],
+                        notes: importedTab.notes || '',
+                        favicon: getFavicon(importedTab.url),
+                        domain: getDomain(importedTab.url),
+                        created: new Date(),
+                        modified: new Date(),
+                        visited: 0
+                    };
+                    session.tabs.push(tab);
+                });
+                
+                session.modified = new Date();
+                renderTabs();
+                updateStats();
+                closeModal('importModal');
+                showToast(`${importedTabs.length} tabs imported successfully!`);
+                document.getElementById('importData').value = '';
+                
+            } catch (error) {
+                showToast('Error parsing import data. Please check the format.', 'error');
+            }
+        }
+
+        // Search and Filter Event Handlers
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            appState.searchQuery = e.target.value;
+            renderTabs();
+        });
+
+        document.getElementById('sortSelect').addEventListener('change', (e) => {
+            appState.sortBy = e.target.value;
+            renderTabs();
+        });
+
+        document.getElementById('filterSelect').addEventListener('change', (e) => {
+            appState.filterBy = e.target.value;
+            renderTabs();
+        });
+
+        // Additional Functions
+        function refreshCurrentSession() {
+            renderTabs();
+            updateStats();
+            showToast('Session refreshed!');
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function tagSelected() {
+            if (appState.selectedTabs.size === 0) return;
+            
+            const tag = prompt('Enter tag name:');
+            if (tag) {
+                const session = appState.sessions[appState.currentSession];
+                session.tabs.forEach(tab => {
+                    if (appState.selectedTabs.has(tab.id) && !tab.tags.includes(tag)) {
+                        tab.tags.push(tag);
+                        tab.modified = new Date();
+                    }
+                });
+                session.modified = new Date();
+                renderTabs();
+                showToast(`Tag "${tag}" added to ${appState.selectedTabs.size} tabs!`);
+            }
+        }
+
+        function moveToSession() {
+            if (appState.selectedTabs.size === 0) return;
+            
+            const targetSessionId = prompt('Enter target session ID or create new session name:');
+            if (targetSessionId) {
+                // Create new session if it doesn't exist
+                if (!appState.sessions[targetSessionId]) {
+                    appState.sessions[targetSessionId] = {
+                        name: targetSessionId,
+                        description: 'Moved tabs session',
+                        color: 'blue',
+                        tabs: [],
+                        created: new Date(),
+                        modified: new Date()
+                    };
+                }
+                
+                const currentSession = appState.sessions[appState.currentSession];
+                const targetSession = appState.sessions[targetSessionId];
+                
+                const tabsToMove = currentSession.tabs.filter(tab => appState.selectedTabs.has(tab.id));
+                currentSession.tabs = currentSession.tabs.filter(tab => !appState.selectedTabs.has(tab.id));
+                targetSession.tabs.push(...tabsToMove);
+                
+                currentSession.modified = new Date();
+                targetSession.modified = new Date();
+                appState.selectedTabs.clear();
+                
+                renderTabs();
+                renderSessions();
+                updateStats();
+                showToast(`${tabsToMove.length} tabs moved to "${targetSessionId}"!`);
+            }
+        }
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch (e.key) {
+                    case 'a':
+                        e.preventDefault();
+                        selectAll();
+                        break;
+                    case 'f':
+                        e.preventDefault();
+                        document.getElementById('searchInput').focus();
+                        break;
+                    case 'n':
+                        e.preventDefault();
+                        openTabModal();
+                        break;
+                    case 's':
+                        e.preventDefault();
+                        exportTabs();
+                        break;
+                }
+            }
+            
+            if (e.key === 'Escape') {
+                // Close any open modals
+                document.querySelectorAll('.modal.show').forEach(modal => {
+                    modal.classList.remove('show');
+                });
+            }
+        });
+
+        // Initialize Application
+        function initApp() {
+            renderSessions();
+            renderTabs();
+            updateStats();
+            
+            // Add some initial sample data for demo
+            setTimeout(() => {
+                if (appState.sessions.default.tabs.length === 0) {
+                    addSampleTabs();
+                }
+            }, 1000);
+        }
+
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('show');
+                }
+            });
+        });
+
+        // Initialize the application
+        initApp();
+    </script>
+</body>
+</html>
